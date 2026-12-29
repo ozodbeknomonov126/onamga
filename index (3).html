@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Onajonimga sovg'a</title>
+<meta name="claude:search" content="Yangi yil tabriknomasi: qor yog'adi, sovg'a qutisi bosilganda sovg'alar yig'ilgach onaga tilaklar ochiladi. Interactive New Year greeting card in Uzbek.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:linear-gradient(#0b1633,#1d3461);color:#fff;font-family:Georgia,serif;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;overflow-x:hidden}
+canvas{position:fixed;inset:0;pointer-events:none}
+main{position:relative;max-width:520px;width:100%}
+h1{font-size:clamp(26px,7vw,38px);color:#ffd77a;margin-bottom:12px}
+#gift{font-size:130px;background:none;border:0;cursor:pointer;animation:b 1.4s ease-in-out infinite;margin:24px 0}
+@keyframes b{50%{transform:translateY(-12px) rotate(4deg)}}
+#game{display:none}
+#area{position:relative;height:60vh;margin-top:14px;border:2px dashed #fff5;border-radius:18px;overflow:hidden}
+.d{position:absolute;width:72px;height:72px;border-radius:50%;border:3px solid #ffd77a;background:radial-gradient(circle at 32% 28%,#fff,#ffe1ec);box-shadow:0 4px 14px #0008;font-size:38px;cursor:pointer;touch-action:manipulation}
+#score{font-size:22px;color:#ffd77a;margin-top:8px;min-height:60px}
+#card{display:none;background:#fffaf0;color:#2b2b2b;border-radius:18px;padding:28px 22px;margin-top:16px;box-shadow:0 12px 40px #0008;font-size:18px;line-height:1.6}
+#card p{margin:12px 0;opacity:0;animation:f .9s forwards}
+@keyframes f{to{opacity:1}}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<main>
+  <h1>🌷 Aziz onajonim! 🌷</h1>
+  <p id="hint">Sizga sovg'am bor. Qutini bosing 👇</p>
+  <button id="gift" aria-label="Sovg'ani ochish">🎁</button>
+  <div id="game"><p>Tushayotgan sovg'alarni ushlang, hammasi sizga! 💝</p><div id="score">Sovg'alar: 0 / 18</div><div id="area"></div></div>
+  <div id="card">
+    <p><b>Yangi yilingiz muborak, onajonim! ❤️</b></p>
+    <p id="got"></p>
+    <p>Bu sovg'alar hozircha o'yinda, lekin niyatim ularning haqiqiysini sizga hadya qilish.</p>
+    <p>Yangi yilda Alloh sizga mustahkam sog'lik va uzoq umr bersin.</p>
+    <p>Yuzingizdan tabassum, ko'nglingizdan xotirjamlik arimasin.</p>
+    <p>Charchoqlaringiz unutilsin, orzularingiz birin-ketin ushalsin.</p>
+    <p>Uyimizning nuri ham, issig'i ham sizsiz. Har bir duoyingiz, har bir uyqusiz kechangiz uchun rahmat.</p>
+    <p>Siz bor ekansiz, men dunyodagi eng boy insonman. Sizni juda yaxshi ko'raman! 🌷</p>
+    <p><i>Farzandingizdan</i></p>
+  </div>
+</main>
+<script>
+const gift=document.getElementById('gift'),card=document.getElementById('card');
+const game=document.getElementById('game'),grid=document.getElementById('grid');
+const area=document.getElementById('area'),score=document.getElementById('score');
+const values=['👗','👜','👠','🚗','📱','📺','🧥','🫖','🧺'];
+const names=['ko\'ylak','sumka','oyoq kiyim','mashina','telefon','televizor','palto','choynak','kir savati'];
+function win(){
+  game.style.display='none';
+  card.style.display='block';
+  document.getElementById('got').textContent=values.join(' ');
+  [...card.children].forEach((p,i)=>p.style.animationDelay=i*.8+'s');
+}
+function start(){
+  let got=0,turn=0;
+  const queue=[...values,...values];
+  const spawn=setInterval(()=>{
+    if(!queue.length)return;
+    const v=queue.shift();
+    const b=document.createElement('button');
+    b.className='d';b.textContent=v;b.setAttribute('aria-label',names[values.indexOf(v)]);
+    // Coinslar ustma-ust tushmasligi uchun uchta yo'lakcha
+    const lane=[0,2,1][turn++%3],width=area.clientWidth/3;
+    b.style.left=(lane*width+(width-72)/2)+'px';
+    area.append(b);
+    const fall=b.animate([{top:'-80px'},{top:area.clientHeight+'px'}],{duration:3600,easing:'linear'});
+    b.animate([{scale:'1 1'},{scale:'0.25 1'},{scale:'1 1'}],{duration:900,iterations:Infinity});
+    fall.onfinish=()=>{b.remove();queue.push(v)};
+    b.onpointerdown=()=>{
+      fall.cancel();b.remove();
+      got++;
+      score.textContent="Sovg'alar: "+got+' / 18 — '+names[values.indexOf(v)]+' sizga!';
+      if(got===values.length*2){clearInterval(spawn);setTimeout(win,1500)}
+    };
+  },320);
+}
+gift.onclick=()=>{
+  gift.style.display='none';
+  document.getElementById('hint').style.display='none';
+  game.style.display='block';
+  start();
+};
+const c=document.getElementById('snow'),x=c.getContext('2d');
+const bg=document.createElement('canvas'),g=bg.getContext('2d');
+let w,h,flakes=[];
+// Archa: ko'p sonli ignabargli shoxlar va ustidagi qor
+function fir(cx,base,height,shade){
+  g.fillStyle='#2b1c12';g.fillRect(cx-height*.025,base-height*.14,height*.05,height*.14);
+  const tiers=26;
+  for(let i=0;i<tiers;i++){
+    const t=i/tiers,y=base-height*.08-t*height*.9,len=height*.27*(1-t)+height*.015;
+    for(const dir of[-1,1])for(let k=0;k<3;k++){
+      const l=len*(.6+Math.random()*.45),ex=cx+dir*l,ey=y+l*.32-k*height*.012;
+      const at=u=>[cx+(ex-cx)*u,y+(ey-y)*u*u];
+      g.lineWidth=1.2;
+      for(let n=0;n<l/2;n++){
+        const u=n/(l/2),[px,py]=at(u),size=height*.04*(1-u*.6);
+        g.strokeStyle=`hsl(${150+Math.random()*20},${35+Math.random()*15}%,${shade+Math.random()*9}%)`;
+        g.beginPath();g.moveTo(px,py);g.lineTo(px+dir*size*.6*Math.random(),py+size*(Math.random()-.25));g.stroke();
+        if(k===2&&Math.random()<.55){
+          g.fillStyle=`rgba(232,240,255,${.35+Math.random()*.5})`;
+          g.beginPath();g.ellipse(px,py-1,height*.009,height*.005,0,0,7);g.fill();
+        }
+      }
+    }
+  }
+}
+function scene(){
+  w=c.width=bg.width=innerWidth;h=c.height=bg.height=innerHeight;
+  const hs=Math.min(h*.6,w*.9);
+  for(let i=0;i<9;i++)fir(w*(i/8)+Math.random()*20-10,h-h*.05,hs*(.25+Math.random()*.2),9);
+  fir(w*.06,h-8,hs*.7,15);fir(w*.95,h-8,hs*.8,15);
+  const snow=g.createLinearGradient(0,h-60,0,h);
+  snow.addColorStop(0,'#c9d8f5');snow.addColorStop(1,'#eef4ff');
+  g.fillStyle=snow;g.beginPath();g.moveTo(0,h);g.lineTo(0,h-30);
+  g.bezierCurveTo(w*.25,h-65,w*.45,h-5,w*.65,h-28);g.bezierCurveTo(w*.8,h-48,w*.9,h-35,w,h-42);
+  g.lineTo(w,h);g.fill();
+  flakes=Array.from({length:Math.min(450,w*h/2500)},()=>{
+    const z=Math.random()**2;
+    return{x:Math.random()*w,y:Math.random()*h,r:.6+z*3.6,s:.3+z*1.5,a:.35+z*.55,p:Math.random()*7}
+  });
+}
+scene();
+let last=innerWidth;
+addEventListener('resize',()=>{if(innerWidth!==last){last=innerWidth;scene()}});
+let t=0;
+(function draw(){
+  t+=.01;
+  x.clearRect(0,0,w,h);x.drawImage(bg,0,0);
+  const wind=Math.sin(t*.4)*.5;
+  for(const p of flakes){
+    p.y+=p.s;p.x+=wind*p.s+Math.sin(t*2+p.p)*.35;
+    if(p.y>h){p.y=-6;p.x=Math.random()*w}
+    p.x=(p.x+w)%w;
+    const glow=x.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r);
+    glow.addColorStop(0,`rgba(255,255,255,${p.a})`);glow.addColorStop(1,'rgba(255,255,255,0)');
+    x.fillStyle=glow;x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill();
+  }
+  requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>
